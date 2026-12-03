@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Registration — Pub/Sub Demo</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f5f7fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: #ffffff;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 380px;
+        }
+        h2 { margin-top: 0; color: #1f2937; }
+        label { display: block; margin-top: 1rem; font-size: 0.9rem; color: #374151; }
+        input {
+            width: 100%;
+            padding: 0.6rem;
+            margin-top: 0.3rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 0.95rem;
+        }
+        button {
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 0.75rem;
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        button:hover { background: #1d4ed8; }
+        .status {
+            margin-top: 1.2rem;
+            padding: 0.8rem;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            display: none;
+        }
+        .success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        .error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>User Registration</h2>
+        <form id="registerForm">
+            <label for="name">Name</label>
+            <input type="text" id="name" placeholder="Enter your name" required>
+
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="Enter your email" required>
+
+            <button type="submit">Register</button>
+        </form>
+        <div id="statusBox" class="status"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('registerForm');
+        const statusBox = document.getElementById('statusBox');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email })
+                });
+                const data = await res.json();
+
+                statusBox.style.display = 'block';
+                if (res.ok) {
+                    statusBox.className = 'status success';
+                    statusBox.innerHTML = `<strong>${data.message}</strong><br><br>Event ID: <code>${data.eventId}</code>`;
+                    form.reset();
+                } else {
+                    statusBox.className = 'status error';
+                    statusBox.textContent = data.error || 'Registration failed.';
+                }
+            } catch (err) {
+                statusBox.style.display = 'block';
+                statusBox.className = 'status error';
+                statusBox.textContent = 'Could not reach the backend server.';
+            }
+        });
+    </script>
+</body>
+</html>
